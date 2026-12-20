@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function() {
+    var GA_ID = 'G-T14TNNWDXY';
+    var isLocalDev = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    if (isLocalDev) return;
+    try { if (/[?&]no_ga=0/.test(location.search)) localStorage.removeItem('no_ga'); if (/[?&]no_ga=1/.test(location.search)) localStorage.setItem('no_ga', '1'); if (localStorage.getItem('no_ga') === '1') return; } catch (e) {}
+    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('panel') === '1' || gaQ.get('no_ga') === '1') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="booth.pm"]:not([href*="/search"])') : null;
+      if (!a) return;
+      gtag('event', 'booth_click', { link_url: a.href, link_id: a.id || '', link_text: (a.textContent || '').trim().slice(0, 40) });
+    });
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="クリティカル・ファンブル・戦闘開始などのTRPGのカットインを、背景が透明な動く画像(APNG)で作れる無料ツール。文字とデザインを選ぶだけで、1回だけ動いて消えるカットインに。ココフォリアなどのカットイン用(非公式)。登録不要、入力はどこにも送信しません。">
+<link rel="canonical" href="https://uuhai0625.github.io/trpg-cutin/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="TRPGカットインメーカー|クリティカル・ファンブル・戦闘開始のカットインをAPNGで作る(無料)">
+<meta property="og:description" content="クリティカル・ファンブル・戦闘開始などのTRPGのカットインを、背景が透明な動く画像(APNG)で作れる無料ツール。文字とデザインを選ぶだけで、1回だけ動いて消えるカットインに。ココフォリアなどのカットイン用(非公式)。登録不要、入力はどこにも送信しません。">
+<meta property="og:url" content="https://uuhai0625.github.io/trpg-cutin/">
+<meta property="og:image" content="https://uuhai0625.github.io/trpg-cutin/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>TRPGカットインメーカー|クリティカル・ファンブル・戦闘開始のカットインをAPNGで作る(無料)</title>
+<style>
+  :root {
+    --bg: #f2f1f6; --panel: #ffffff; --border: #dcdbe6; --field-border: #848394;
+    --text: #23222c; --muted: #5a5968; --accent: #6a3fb0; --accent-dark: #4d2a8a;
+    --soft: #efe9fa; --warn-bg: #fff4e0; --warn-text: #7a4b00; --locked: #aaa9ba; --err: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { background: linear-gradient(135deg, #17122b, #4d2a8a 55%, #b0304f); color: #fff; padding: 24px 20px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  header p { margin: 0; font-size: .9rem; }
+  main { max-width: 960px; margin: 0 auto; padding: 22px 16px 50px; }
+  section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  section.card h2 { margin: 0 0 8px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .desc { color: var(--muted); font-size: .84rem; margin: 0 0 12px; }
+  .fine { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+  .badge { display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: #fff1cc; color: #6e4d00; font-weight: bold; }
+  .hidden { display: none !important; }
+  label.field { display: block; margin-bottom: 12px; }
+  .lbl { font-size: .85rem; font-weight: bold; display: block; }
+  .hint { font-size: .78rem; color: var(--muted); font-weight: normal; display: block; margin-top: 2px; }
+  input[type=text], select { width: 100%; margin-top: 5px; padding: 8px 10px; min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; background: #fff; color: var(--text); }
+  input[type=color] { width: 100%; height: 44px; margin-top: 5px; border: 1px solid var(--field-border); border-radius: 8px; background: #fff; padding: 2px; }
+  input[type=file] { margin-top: 4px; font-size: .85rem; max-width: 100%; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > * { flex: 1; min-width: 0; }
+  label.check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .88rem; cursor: pointer; }
+  label.check input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; }
+  fieldset.plain { border: none; padding: 0; margin: 0 0 12px; }
+  fieldset.plain legend { font-size: .85rem; font-weight: bold; padding: 0; margin-bottom: 5px; }
+  .seg { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .seg label { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; line-height: 1.3;
+    border: 1px solid var(--field-border); border-radius: 8px; padding: 6px 10px; font-size: .86rem; cursor: pointer; background: #fff; }
+  .seg label input { margin: 0; }
+  .seg label.on { border-color: var(--accent); background: var(--soft); font-weight: bold; }
+  .seg label.pro { border-style: dashed; }
+  .seg label .tag { display: block; font-size: .7rem; color: #6e4d00; font-weight: normal; }
+  .seg label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { min-height: 44px; padding: 9px 16px; border-radius: 8px; font-size: .88rem; cursor: pointer; border: 1px solid var(--field-border); background: #fff; color: var(--text); font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+  .btn.link { border: none; background: none; color: var(--muted); text-decoration: underline; padding: 9px 4px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .status { font-size: .84rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .status.err { color: var(--err); font-weight: bold; }
+  .preview-box { margin-top: 6px; border-radius: 10px; position: relative; overflow: hidden; aspect-ratio: 16 / 9; width: 100%;
+    background-color: #3a3a46;
+    background-image: linear-gradient(45deg, #474755 25%, transparent 25%), linear-gradient(-45deg, #474755 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #474755 75%), linear-gradient(-45deg, transparent 75%, #474755 75%);
+    background-size: 24px 24px; background-position: 0 0, 0 12px, 12px -12px, -12px 0; }
+  .preview-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .sample-ribbon { position: absolute; left: 10px; top: 10px; background: #fff1cc; color: #6e4d00; font-size: .8rem; font-weight: bold; padding: 4px 10px; border-radius: 999px; z-index: 5; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+  .cut { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: #fafafc; }
+  .cut.sel { border-color: var(--accent); background: var(--soft); }
+  .cut-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .85rem; font-weight: bold; }
+  .cut-head .grow { flex: 1; }
+  .cut-fields { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cut-fields label { flex: 1 1 220px; margin: 6px 0 0; }
+  .cut-img { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: .82rem; }
+  .cut .btn { min-height: 44px; padding: 6px 12px; font-size: .82rem; }
+  ol.steps, ul.plain { padding-left: 1.3em; font-size: .88rem; margin: 6px 0 0; }
+  ol.steps li, ul.plain li { margin-bottom: 6px; }
+  .notice { font-size: .84rem; background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 8px 12px; margin: 8px 0 0; }
+  .locked-panel { border: 1px dashed var(--locked); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); background: #fafafc; }
+  .locked-panel .lead { color: var(--text); font-weight: bold; margin: 0 0 6px; }
+  .locked-panel .feat-list { text-align: left; max-width: 600px; margin: 10px auto; font-size: .86rem; padding-left: 1.2em; color: var(--text); }
+  .buy-btn { display: inline-block; margin-top: 8px; background: var(--accent-dark); color: #fff; font-weight: bold; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-size: .9rem; }
+  footer { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; font-size: .8rem; color: var(--muted); }
+  footer a { color: var(--muted); }
+  @media (max-width: 600px) { .row2 { flex-direction: column; gap: 0; } section.card { padding: 16px 14px; } }
+</style>
+<!--ANSHIN_CSS_START--><style>:root{--anshin-w:928px;--anshin-pad:16px}.anshin-strip,.anshin{box-sizing:border-box;width:min(var(--anshin-w),calc(100% - 2 * var(--anshin-pad)));margin-left:auto;margin-right:auto}.anshin-strip{list-style:none;margin-top:10px;margin-bottom:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.8rem;line-height:1.5}.anshin-strip li{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:999px;background:rgba(20,120,90,.07)}.anshin-strip li.anshin-more{border:0;background:none;padding:3px 2px}.anshin-strip a,.anshin a{color:inherit}.anshin{margin-top:18px;margin-bottom:18px;padding:14px 18px;border:1px solid rgba(20,120,90,.45);border-radius:10px;background:rgba(20,120,90,.05);font-size:.86rem;line-height:1.7}.anshin h2{font-size:1rem;margin:0 0 6px}.anshin p{margin:0 0 6px}.anshin ul{margin:0;padding-left:1.2em}.anshin li{margin:3px 0}.anshin details{margin-top:6px}.anshin summary{cursor:pointer;font-weight:bold}.anshin .anshin-meta{margin:8px 0 0;font-size:.8rem;opacity:.85}@media print{.anshin,.anshin-strip{display:none!important}}</style><!--ANSHIN_CSS_END-->
+<!--UPSELL_CSS_START--><style>.upsell-top{box-sizing:border-box;width:min(var(--anshin-w,880px),calc(100% - 2 * var(--anshin-pad,16px)));margin:12px auto 0;font-size:.85rem;line-height:1.6}.upsell-top a{color:inherit}.upsell-assure{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.8rem;line-height:1.5}.upsell-assure li{padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:12px;background:rgba(20,120,90,.06)}.upsell-terms{margin:8px 0 0;font-size:.78rem;line-height:1.6;opacity:.85}.upsell-toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:14px 56px 14px 16px;border-radius:12px;background:#fff;color:#222;border:1px solid #c9c2d6;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:.88rem;line-height:1.6}.upsell-toast p{margin:0 0 6px;font-weight:bold}.upsell-toast ul{margin:0 0 10px;padding-left:1.2em}.upsell-toast li{margin:2px 0}.upsell-toast .upsell-note{display:block;margin-top:6px;font-size:.75rem;color:#555}.upsell-toast .upsell-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#c9283e;color:#fff;font-weight:bold;text-decoration:none}.upsell-toast.upsell-calm .upsell-go{background:#3f4a63}.upsell-toast .upsell-go:focus-visible,.upsell-toast .upsell-x:focus-visible{outline:3px solid #2560c4;outline-offset:2px}.upsell-toast .upsell-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#555;font-size:1.3rem;line-height:1;cursor:pointer}.upsell-inline{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}@media print{.upsell-top,.upsell-assure,.upsell-terms,.upsell-toast,.upsell-inline{display:none!important}}</style><!--UPSELL_CSS_END-->
+<!--JSONLD_START--><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TRPGカットインメーカー(クリティカル・戦闘開始のAPNGを無料で)","url":"https://uuhai0625.github.io/trpg-cutin/","description":"クリティカル・ファンブル・戦闘開始などのTRPGのカットインを、背景が透明な動く画像(APNG)で作れる無料ツール。文字とデザインを選ぶだけで、1回だけ動いて消えるカットインに。ココフォリアなどのカットイン用(非公式)。登録不要、入力はどこにも送信しません。","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"uuhai0625","url":"https://uuhai0625.github.io/"}}</script><!--JSONLD_END-->
+</head>
+<body>
+
+<header>
+  <h1>TRPGカットインメーカー(クリティカル・戦闘開始のAPNGを無料で)</h1>
+  <p>文字の帯が横切るカットインを、背景が透明な動く画像(APNG)で保存。登録不要・ブラウザだけで使えます</p>
+</header>
+<!--ANSHIN_STRIP_START-->
+<ul class="anshin-strip" aria-label="データの扱い">
+  <li><span aria-hidden="true">✓</span> 入力内容はこの端末の中だけで処理</li>
+  <li><span aria-hidden="true">✓</span> 登録・ログイン不要</li>
+  <li><span aria-hidden="true">✓</span> 仕組みを公開中</li>
+  <li class="anshin-more"><a href="#anshin">データの扱いをくわしく</a></li>
+</ul>
+<!--ANSHIN_STRIP_END-->
+<!--UPSELL_TOP_START--><p class="upsell-top no-print" id="upsellTop">このページは無料のまま使えます。機能を増やしたい方は <a href="#pro-section">買い切り版(¥300・1回払い)<span aria-hidden="true"> ↓</span></a></p><!--UPSELL_TOP_END-->
+
+<main>
+  <section class="card">
+    <h2>① 見本</h2>
+    <p class="desc">最初は「クリティカル!」が入っています。「再生」を押すと、帯と文字が画面を横切ります。止まっている間は、真ん中の場面を出しています。格子の部分は透明です。</p>
+    <div class="preview-box" id="previewBox"><span class="sample-ribbon hidden" id="sampleRibbon">買い切り版のデザインの見本です</span><canvas id="pv" aria-label="カットインの見本" role="img"></canvas></div>
+    <div class="btn-row"><button class="btn primary" type="button" id="playBtn">再生</button><button class="btn" type="button" id="charaSample">立ち絵入りの見本を見る(買い切り版)</button></div>
+    <p class="status" id="pvSt" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>② 文字</h2>
+    <p class="lbl" id="presetLbl" style="margin:0 0 4px;">例を入れる(選んでいるカットインの文字と入れ替わります)</p>
+    <div class="preset-row" id="presetRow" role="group" aria-labelledby="presetLbl"></div>
+    <p class="hint" style="margin:0 0 10px;">大きい文字は16字まで、小さい文字は24字まで。短いほど大きく出ます。</p>
+    <div id="cutList"></div>
+    
+    <p class="status" id="cutSt" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>③ デザイン</h2>
+    <fieldset class="plain"><legend id="themeLegend">帯のデザイン(点線の物は買い切り版。押すと見本が出ます)</legend><div class="seg" id="themeSeg"></div></fieldset>
+    
+  </section>
+
+  <section class="card" id="save-card">
+    <h2>④ 保存</h2>
+    
+    <p class="info" id="info" style="font-size:.84rem;margin:0 0 4px;"></p>
+    <div class="btn-row" style="margin-top:4px;">
+      <button class="btn primary" type="button" id="saveApng">カットインを保存(APNG)</button>
+      <button class="btn" type="button" id="savePng">止まった画像を保存(PNG)</button>
+      
+    </div>
+    <p class="status" id="prog" aria-hidden="true" style="margin:0;"></p>
+    <p class="status" id="st" role="status"></p>
+    <p class="no-print" id="next-steps" style="margin:.6rem 0 0;font-size:.86rem;">部屋の枠もそろえるなら → <a href="https://uuhai0625.github.io/heya-waku/" data-next="heya-waku" target="_blank" rel="noopener" style="display:inline-block;padding:.7rem 0">部屋枠メーカー(枠・前景の透過PNG・無料)</a></p>
+    <p class="fine">保存する画像は、選んでいるカットイン(枠の色が付いている物)です。重くて読み込めない時は、大きさかコマ数を下げてください(目安: 960×540・1秒15コマ・2秒で1個500KB前後)。</p>
+  </section>
+
+  <section class="card" id="pro-section">
+    <h2>デザイン8種・立ち絵・音つき・10個まとめて <span class="badge">買い切り版 ¥300(税込)</span></h2>
+    <div class="locked-panel">
+      <p class="lead">キャラの立ち絵入りで、卓の演出をそろえたい人に。</p>
+      <p>このページの機能は無料でそのまま使えます(デザイン3種・640×360・1秒12コマ・長さ2秒・1回だけ再生・帯の端に小さくツール名が入ります)。買い切り版(ダウンロード購入)では、次の機能が増えます:</p>
+      <ul class="feat-list">
+        <li><strong>デザインが8種に</strong>: ネオン・ゆめかわ・ホラー(したたり)・和(墨)・電子(ノイズ)を追加</li>
+        <li><strong>立ち絵を入れる</strong>: カットインごとにキャラの画像(PNG・JPEG・WebP、背景が透明でもOK)を1枚</li>
+        <li><strong>大きさ・なめらかさ・長さ</strong>: 1920×1080まで・1秒24コマまで・1.5〜4秒、入ってくる向き・差し色、くり返し再生</li>
+        <li><strong>音(WAV)もいっしょに保存</strong>: 効果音か無音を、カットインと同じ長さで(ココフォリアで音が終わると消える作りに使えます)</li>
+        <li><strong>10個まで作って、全部をZIPで保存</strong>・<strong>ツール名なし</strong></li>
+        <li><strong>パソコン(Windows・Mac)向けのHTMLファイルです</strong>。ダブルクリックで開くだけ、ネットにつながっていなくても使えます</li>
+      </ul>
+      <p class="fine">※スマホ・iPadでの動作は確かめていません。スマホの方は、このページの無料版をお使いください。</p>
+<!--UPSELL_ASSURE_START--><ul class="upsell-assure" aria-label="買い切り版について"><li>¥300(税込)の1回払い・月額なし</li><li>パソコン向けのHTMLファイル(スマホでは開けない機種あり)</li><li>ネットにつながっていなくても動く</li><li>BOOTHで購入(クレジットカード・楽天ペイは手数料なし、コンビニ・銀行払いは別途手数料)</li></ul><!--UPSELL_ASSURE_END-->
+      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/9453031" id="buyLink" target="_blank" rel="noopener">買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END-->
+    </div>
+  </section>
+
+  <section class="card" id="guide">
+    <h2>ココフォリアでカットインにする</h2>
+    <ol class="steps">
+      <li>このページで「カットインを保存(APNG)」を押します。できるのは、背景が透明で、1回だけ動いて最後は消える画像です(買い切り版で「くり返す」を選んだ時は、くり返し動きます)。</li>
+      <li>ココフォリアの画面上の「カットイン一覧」を開き、右上の「+」で新しいカットインを足します。</li>
+      <li>名前の所を押して編集画面を開き、タイトル(例: クリティカル)を付けて、画像に保存したAPNGを選びます。</li>
+      <li>チャットの最後にそのタイトルを入れて送ると、カットインが出ます。たとえばタイトルを「クリティカル」にすると、末尾が「クリティカル」の発言で出ます(秘匿チャットでは出ません)。</li>
+    </ol>
+    <p class="fine">ココフォリアの使い方は、2026年12月20日に公式の説明ページで確かめた内容です(仕様は変わることがあります)。公式の説明では、音源を付けないカットインは、画面の別の所を押すまで出たままです。このツールのAPNGは最後のコマが透明なので見た目は消えますが、ココフォリアの中で試したことはまだありません(同じカットインを2回目に出した時にもう一度動くかも、まだ確かめていません)。</p>
+    <h2 style="margin-top:16px;">よくある疑問</h2>
+    <ul class="plain">
+      <li><strong>APNGって?</strong> 動くPNG画像です。背景を透明にできて、GIFより色がきれいです。ブラウザで開くと動きを確かめられます(1回だけ再生の物は、開き直すともう一度動きます)。動きに対応していないアプリでは、真ん中の場面の止まった絵が出ます。</li>
+      <li><strong>ココフォリア以外でも使える?</strong> APNGを読み込めるツールや、配信ソフトの画像として使えます。止まった画像(PNG)は、立ち絵の上に重ねる見出しにも使えます。</li>
+      <li><strong>ファイルが重い</strong>: 大きさとコマ数で変わります。保存した時に容量(KB)を出すので、使うツールの説明とくらべてください。</li>
+      <li><strong>作った画像は配ってもいい?</strong> 自分の卓・配信・シナリオや部屋の一部としてなら、配布も販売もできます(別にクレジットを書く必要はありません)。カットインの画像だけを素材として配布・販売することと、このツール自体の再配布はご遠慮ください。無料版で作った画像のツール名は、消さずにお使いください。</li>
+      <li><strong>立ち絵の画像は?</strong>(買い切り版) 自分で描いた物・使う許可がある物だけを入れてください。画像はこのパソコンの中だけで使い、どこにも送りません。</li>
+      <li><strong>入れた内容は?</strong> 入れた文字と画像は、このブラウザの中だけで処理し、どこにも送信しません。次に開いたときのために、このブラウザに文字と設定を残します(画像は残しません)。共用のパソコンでは、使い終わったら「入力を全部消す」を押してください。</li>
+    </ul>
+    <div class="btn-row"><button class="btn link" type="button" id="resetAll">入力を全部消す</button></div>
+    <p class="status" id="resetSt" role="status"></p>
+    <p class="fine">「ココフォリア」は権利者の商標または登録商標です。このツールは個人が作った非公式のもので、ココフォリアの運営とは関係ありません。デザインと文字の例はすべてこのツールのために作ったものです。</p>
+  </section>
+</main>
+
+<!--ANSHIN_START-->
+<section class="anshin" id="anshin" aria-labelledby="anshin-title">
+  <h2 id="anshin-title">データの扱いについて</h2>
+  <p>このページには、入力した内容を受け取る仕組みがありません。文字も画像も、あなたのスマホやパソコンの中だけで処理されます。</p>
+  <ul>
+    <li>画像などのファイルを選んでも、アップロードはされません。端末の中で読み込んで処理します。</li>
+    <li>会員登録・ログイン・メールアドレスの入力はありません。</li>
+    <li>自分で確かめたい方へ: ページを開いたあと機内モードにしても、そのまま使えます。</li>
+  </ul>
+  <details>
+    <summary>もっとくわしく(保存・アクセス解析・公開について)</summary>
+    <ul>
+      <li>保存されるデータは、この端末のこのブラウザの中にだけ残ります(localStorage・sessionStorage)。共用のパソコンでは使い終わったら消してください。</li>
+      <li>アクセス解析(Google Analytics)のため、見たページのURL・参照元・端末やブラウザの種類・おおよその地域(IPアドレスから推定)・Cookieの識別子・BOOTHへのリンクのクリック・どのボタンを押したか(回数や選んだ設定を含む)がGoogleに送られます。目的は利用状況の把握です。入力した文字や画像は送りません。(<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用</a>/<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">計測を止めるアドオン</a>。止めてもツールはそのまま使えます)</li>
+      <li>読み込める画像の大きさやカットインの出方は、使うセッションツールの仕様でご確認ください。</li>
+      <li>処理の中身はすべて公開しています(詳しい方向け: <a href="https://github.com/uuhai0625/trpg-cutin" target="_blank" rel="noopener">GitHub</a>)。</li>
+    </ul>
+  </details>
+  <p class="anshin-meta">作っている人: ウーハイ(個人開発)/不具合・ご質問は<a href="https://x.com/uuhai0625" target="_blank" rel="noopener">X(@uuhai0625)</a>へ/<a href="https://uuhai0625.github.io/" target="_blank" rel="noopener">ほかのツール</a>/この説明の更新日: 2026-12-20</p>
+</section>
+<!--ANSHIN_END-->
+
+<footer>
+  <p id="privacyNote">本ツールは完全にブラウザ内で動作し、入力した文字と画像はどこにも送信されません。</p>
+  <p><a href="https://uuhai0625.booth.pm/" target="_blank" rel="noopener">他のツールも見る(BOOTHショップ)</a></p>
+  <p>不具合・ご要望は X <a href="https://x.com/uuhai0625" target="_blank" rel="noopener">@uuhai0625</a> まで。</p>
+  <p class="related-tools no-print">関連する無料ツール: <a href="https://uuhai0625.github.io/heya-waku/" target="_blank" rel="noopener">部屋枠メーカー</a> ・ <a href="https://uuhai0625.github.io/scenario-trailer/" target="_blank" rel="noopener">シナリオトレーラーメーカー</a> ・ <a href="https://uuhai0625.github.io/kyarashi-gazou/" target="_blank" rel="noopener">キャラシ画像メーカー</a> ・ <a href="https://uuhai0625.github.io/#free-tools">ツール一覧</a></p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var EDITION = "free"; // "full" で買い切り完全版
+
+  function track(name, params) {
+    if (!window.dataLayer) return;
+    (function () { window.dataLayer.push(arguments); })("event", name, params || {});
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  function setSt(id, msg, err) { var e = $(id); e.textContent = msg; e.classList.toggle("err", !!err); }
+  var LAST_KEY = "trpgcutin_last_v1";
+  var FONT = '"Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif';
+  var FONT_MIN = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "BIZ UDPMincho", "MS PMincho", serif';
+
+  // band=帯 ac=ふちの線 tx/st=文字/文字のふち sub=小さい文字 sp=流れる線 deco=飾り
+  var THEMES = [
+    { key: "dark", label: "ダーク", band: ["rgba(16,16,26,.94)"], ac: "#ff4f7b", tx: "#ffffff", st: "", sub: "#ffb3c6", sp: "rgba(255,255,255,.14)" },
+    { key: "pop", label: "ポップ", band: ["#ffd93d"], ac: "#2a2a3a", tx: "#2a2a3a", st: "#ffffff", sub: "#c2410c", sp: "rgba(42,42,58,.13)" },
+    { key: "fire", label: "必殺", band: ["#9e0f1c", "#ff6a00"], ac: "#ffffff", tx: "#ffffff", st: "#1a0505", sub: "#ffe08a", sp: "rgba(255,255,255,.26)" },
+    { key: "neon", label: "ネオン", band: ["rgba(10,4,24,.92)"], ac: "#36e6ff", tx: "#ffffff", st: "", sub: "#ff7ae0", sp: "rgba(54,230,255,.22)", glow: 1 },
+    { key: "pastel", label: "ゆめかわ", band: ["#ffd1e3", "#d9ccff"], ac: "#ffffff", tx: "#5a3a7c", st: "#ffffff", sub: "#b8337a", sp: "rgba(255,255,255,.6)", deco: "star" },
+    { key: "horror", label: "ホラー", band: ["rgba(20,2,4,.95)"], ac: "#b3001b", tx: "#f4e9e9", st: "#5a0010", sub: "#ff6b6b", sp: "rgba(179,0,27,.25)", deco: "drip" },
+    { key: "wa", label: "和(墨)", band: ["#f3ead6"], ac: "#1c1a17", tx: "#1c1a17", st: "", sub: "#a3201c", sp: "rgba(28,26,23,.10)", deco: "brush", min: 1 },
+    { key: "cyber", label: "電子", band: ["rgba(4,18,30,.94)"], ac: "#00ffa3", tx: "#e9fff6", st: "", sub: "#00e1ff", sp: "rgba(0,255,163,.18)", deco: "glitch" }
+  ];
+  var FREE_THEMES = ["dark", "pop", "fire"];
+  var PRESETS = [
+    ["クリティカル!", "大成功"], ["ファンブル…", "大失敗"], ["戦闘開始", "BATTLE START"],
+    ["成功", ""], ["失敗", ""], ["探索開始", ""]
+  ];
+  var PRO_OK = false, CUT_MAX = 1, CREDIT = true;
+  
+  var T_LEN = 16, S_LEN = 24;
+
+  // ===== 状態 =====
+  var cuts = [{ t: "クリティカル!", s: "大成功", im: null }], sel = 0, themeKey = "dark", previewTheme = "", pvChara = null;
+  function theme(k) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].key === k) return THEMES[i]; return THEMES[0]; }
+  function usable(k) { return PRO_OK || FREE_THEMES.indexOf(k) >= 0; }
+  function line(v, max) { return typeof v === "string" ? Array.from(v.replace(/[\r\n\t]/g, " ").trim()).slice(0, max).join("") : ""; }
+  function opt(id, def) { var e = $(id); return e ? e.value : def; }
+  function cfg() {
+    var du = parseFloat(opt("in-du", "2")), size = parseInt(opt("in-size", "640"), 10), fps = parseInt(opt("in-fps", "12"), 10);
+    if ([1.5, 2, 3, 4].indexOf(du) < 0) du = 2;
+    if ([640, 960, 1280, 1920].indexOf(size) < 0) size = 640;
+    if ([10, 12, 15, 20, 24].indexOf(fps) < 0) fps = 12;
+    var t = theme(themeKey), ac = opt("in-color", ""), tc = opt("in-tcolor", "");
+    return {
+      th: t, du: du, W: size, H: Math.round(size * 9 / 16), fps: fps,
+      dir: opt("in-dir", "r") === "l" ? "l" : "r", loop: opt("in-loop", "1") === "0",
+      ac: /^#[0-9a-fA-F]{6}$/.test(ac) && ac.toLowerCase() !== t.ac.toLowerCase() ? ac : t.ac,
+      tx: /^#[0-9a-fA-F]{6}$/.test(tc) && tc.toLowerCase() !== t.tx.toLowerCase() ? tc : t.tx,
+      snd: ["se", "mute"].indexOf(opt("in-snd", "none")) >= 0 ? opt("in-snd", "none") : "none", credit: CREDIT
+    };
+  }
+
+  // ===== 絵 =====
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a)); }
+  function eOut(x) { return 1 - Math.pow(1 - x, 3); }
+  function eIn(x) { return x * x * x; }
+  function eBack(x) { var c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  function fitFont(g, text, weight, max, width, fam) {
+    var fs = max; g.font = weight + " " + fs + "px " + fam;
+    var w = g.measureText(text).width;
+    if (w > width) { fs = Math.max(8, fs * width / w); g.font = weight + " " + fs + "px " + fam; }
+    return fs;
+  }
+  // p=0〜1(入る→止まる→出る)。止まっている間(0.27〜0.86)は全く同じ絵になる(APNGのコマをまとめるため)
+  function drawCut(g, W, H, cut, c, p) {
+    var t = c.th, ac = c.ac, sg = c.dir === "l" ? -1 : 1;
+    var inP = eOut(seg(p, 0, 0.16)), outP = eIn(seg(p, 0.86, 1)), exitX = -sg * outP * W * 1.5;
+    var ms = (Math.min(p, 0.27) + Math.max(0, p - 0.86)) * c.du * 1000; // 流れる線は止まっている間は動かさない
+    var L = Math.hypot(W, H) * 1.3, bh = H * 0.3, rot = -0.1, sw = Math.max(2, H * 0.012);
+    var fam = t.min ? FONT_MIN : FONT, im = (PRO_OK ? cut.im : null) || c.sampleIm || null;
+    g.save();
+    g.translate(W / 2 + sg * (1 - inP) * W * 1.5 + exitX, H / 2); g.rotate(rot);
+    // ふちの線
+    g.fillStyle = ac; g.fillRect(-L / 2, -bh / 2 - sw * 2.4, L, sw); g.fillRect(-L / 2, bh / 2 + sw * 1.4, L, sw);
+    var fill = t.band[0];
+    if (t.band.length > 1) { fill = g.createLinearGradient(-W / 2, 0, W / 2, 0); fill.addColorStop(0, t.band[0]); fill.addColorStop(1, t.band[1]); }
+    if (t.glow) { g.shadowColor = ac; g.shadowBlur = H * 0.03; }
+    g.fillStyle = fill;
+    g.beginPath();
+    if (t.deco === "brush") { // 墨の筆のような、ぎざぎざの上下
+      var n = 60, i, x;
+      g.moveTo(-L / 2, -bh / 2);
+      for (i = 0; i <= n; i++) { x = -L / 2 + L * i / n; g.lineTo(x, -bh / 2 + Math.sin(i * 2.3) * bh * 0.035 + ((i * 7) % 5) * bh * 0.008); }
+      for (i = n; i >= 0; i--) { x = -L / 2 + L * i / n; g.lineTo(x, bh / 2 + Math.cos(i * 1.7) * bh * 0.035 - ((i * 3) % 4) * bh * 0.008); }
+      g.closePath();
+    } else g.rect(-L / 2, -bh / 2, L, bh);
+    g.fill();
+    g.shadowBlur = 0;
+    if (t.deco === "drip") { // 下にしたたる
+      g.fillStyle = ac;
+      for (var d = 0; d < 26; d++) {
+        var dx = -L / 2 + L * ((d * 0.618 + 0.05) % 1), dl = bh * (0.12 + ((d * 0.41) % 1) * 0.45), dw = Math.max(4, H * (0.012 + ((d * 0.29) % 1) * 0.016));
+        g.beginPath(); g.moveTo(dx - dw, bh / 2 - 1); g.quadraticCurveTo(dx - dw * 0.4, bh / 2 + dl * 0.5, dx - dw * 0.45, bh / 2 + dl);
+        g.arc(dx, bh / 2 + dl, dw * 0.5, Math.PI, 0, true); g.quadraticCurveTo(dx + dw * 0.4, bh / 2 + dl * 0.5, dx + dw, bh / 2 - 1); g.closePath(); g.fill();
+      }
+    }
+    g.save();
+    g.beginPath(); g.rect(-L / 2, -bh / 2, L, bh); g.clip();
+    g.fillStyle = t.sp;
+    for (var k = 0; k < 16; k++) {
+      var y = -bh / 2 + bh * ((k * 0.618 + 0.1) % 1), len = L * (0.06 + ((k * 0.37) % 1) * 0.16);
+      var lx = ((ms * W * 0.0016 * (1 + k % 3) + k * 397) % (L * 1.3)) - L * 0.65;
+      g.fillRect(-sg * lx - len / 2, y, len, Math.max(1, H * 0.005));
+    }
+    if (t.deco === "glitch") { // 走査線
+      g.fillStyle = "rgba(0,0,0,.22)";
+      for (var s = -bh / 2; s < bh / 2; s += Math.max(2, H * 0.006)) g.fillRect(-L / 2, s, L, Math.max(1, H * 0.002));
+    }
+    if (t.deco === "star") {
+      g.fillStyle = "rgba(255,255,255,.85)";
+      for (var q = 0; q < 14; q++) {
+        var qx = -W * 0.48 + W * 0.96 * ((q * 0.618 + 0.2) % 1), qy = -bh * 0.42 + bh * 0.84 * ((q * 0.37 + 0.1) % 1), r = H * (0.006 + (q % 3) * 0.004);
+        g.beginPath(); g.moveTo(qx, qy - r * 2); g.lineTo(qx + r * 0.6, qy - r * 0.6); g.lineTo(qx + r * 2, qy); g.lineTo(qx + r * 0.6, qy + r * 0.6);
+        g.lineTo(qx, qy + r * 2); g.lineTo(qx - r * 0.6, qy + r * 0.6); g.lineTo(qx - r * 2, qy); g.lineTo(qx - r * 0.6, qy - r * 0.6); g.closePath(); g.fill();
+      }
+    }
+    g.restore();
+    // ツール名(無料版)
+    if (c.credit) {
+      g.font = "bold " + Math.max(9, Math.round(H * 0.024)) + "px " + FONT; g.textAlign = "right"; g.textBaseline = "bottom";
+      g.fillStyle = t.sub; g.globalAlpha = 0.85; g.fillText("TRPGカットインメーカー(無料版)", W * 0.44, bh / 2 - H * 0.008); g.globalAlpha = 1;
+    }
+    g.restore();
+    // 立ち絵(帯と反対側から入る)
+    var hasImg = !!im;
+    if (hasImg) {
+      var ii = eOut(seg(p, 0.05, 0.24));
+      var sc = Math.min(H * 0.86 / im.height, W * 0.4 / im.width), dw2 = im.width * sc, dh2 = im.height * sc;
+      var cx = (sg > 0 ? W * 0.25 : W * 0.75) - sg * (1 - ii) * W * 0.7 + exitX;
+      g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = H * 0.02; g.shadowOffsetY = H * 0.008;
+      g.drawImage(im, cx - dw2 / 2, H * 0.53 - dh2 / 2, dw2, dh2); g.restore();
+    }
+    // 文字
+    var ti = eBack(seg(p, 0.08, 0.27)), tcx = hasImg ? (sg > 0 ? W * 0.66 : W * 0.34) : W * 0.5, avail = hasImg ? W * 0.5 : W * 0.82;
+    g.save();
+    g.translate(tcx + sg * (1 - ti) * W * 1.3 + exitX, H / 2); g.rotate(rot); if (!t.min) g.transform(1, 0, -0.16, 1, 0, 0);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    var sub = cut.s, fs = fitFont(g, cut.t, "900", bh * (sub ? 0.5 : 0.62), avail, fam), my = sub ? bh * 0.1 : 0;
+    function draw(text, y, f, col) {
+      if (t.deco === "glitch") { g.globalAlpha = 0.75; g.fillStyle = "#ff2a6d"; g.fillText(text, -f * 0.05, y); g.fillStyle = "#00e1ff"; g.fillText(text, f * 0.05, y); g.globalAlpha = 1; }
+      if (t.st) { g.lineJoin = "round"; g.lineWidth = f * 0.16; g.strokeStyle = t.st; g.strokeText(text, 0, y); }
+      if (t.glow) { g.shadowColor = ac; g.shadowBlur = f * 0.35; }
+      g.fillStyle = col; g.fillText(text, 0, y); g.shadowBlur = 0;
+    }
+    draw(cut.t, my, fs, c.tx || t.tx);
+    if (sub) { var f2 = fitFont(g, sub, "700", bh * 0.2, avail, fam); draw(sub, -bh * 0.3, f2, t.sub); }
+    g.restore();
+  }
+
+  // ===== 見本 =====
+  var pv = $("pv"), pg = pv.getContext("2d"), playT0 = 0, raf = 0;
+  function pvCfg() { var c = cfg(); if (previewTheme) { c.th = theme(previewTheme); c.ac = c.th.ac; c.tx = c.th.tx; } if (pvChara) c.sampleIm = pvChara; return c; }
+  function sizePv() {
+    var r = $("previewBox").getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = Math.max(160, Math.round(r.width * dpr)), h = Math.round(w * 9 / 16);
+    if (pv.width !== w || pv.height !== h) { pv.width = w; pv.height = h; }
+  }
+  function renderPv() {
+    sizePv();
+    var c = pvCfg(), cut = cuts[sel] || cuts[0], p = 0.5;
+    if (playT0) {
+      var el = (performance.now() - playT0) / 1000 / c.du;
+      if (el >= 1) { playT0 = 0; } else p = el;
+    }
+    pg.clearRect(0, 0, pv.width, pv.height);
+    if (cut && cut.t) drawCut(pg, pv.width, pv.height, cut, c, p);
+    else { pg.fillStyle = "#e6e6ee"; pg.font = "bold " + Math.round(pv.height * 0.05) + "px " + FONT; pg.textAlign = "center"; pg.textBaseline = "middle"; pg.fillText("②で大きい文字を入れると、見本が出ます", pv.width / 2, pv.height / 2); }
+    if (playT0) raf = requestAnimationFrame(renderPv); else raf = 0;
+  }
+  function refresh() { if (!raf) renderPv(); updateInfo(); }
+  $("playBtn").addEventListener("click", function () { playT0 = performance.now(); if (!raf) raf = requestAnimationFrame(renderPv); });
+  var rsT = 0;
+  window.addEventListener("resize", function () { clearTimeout(rsT); rsT = setTimeout(refresh, 150); });
+
+  // ===== 文字の欄 =====
+  function renderCuts(focus) {
+    var box = $("cutList"); box.textContent = "";
+    cuts.forEach(function (c, i) {
+      var d = document.createElement("div"); d.className = "cut" + (i === sel ? " sel" : "");
+      var h = document.createElement("div"); h.className = "cut-head";
+      var ttl = document.createElement("span"); ttl.className = "grow"; ttl.textContent = cuts.length > 1 ? (i + 1) + "つ目" + (i === sel ? "(見本・保存の対象)" : "") : "カットインの文字";
+      h.appendChild(ttl);
+      if (cuts.length > 1 && i !== sel) { var sb = document.createElement("button"); sb.type = "button"; sb.className = "btn"; sb.textContent = "これを選ぶ"; sb.setAttribute("aria-label", (i + 1) + "つ目を選ぶ"); sb.addEventListener("click", function () { sel = i; renderCuts({ i: i, k: "t" }); refresh(); }); h.appendChild(sb); }
+      if (cuts.length > 1) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "btn"; rb.textContent = "外す"; rb.setAttribute("aria-label", (i + 1) + "つ目のカットインを外す"); rb.addEventListener("click", function () { cuts.splice(i, 1); if (sel >= cuts.length) sel = cuts.length - 1; else if (sel > i) sel--; renderCuts({ i: sel, k: "t" }); refresh(); saveLast(); setSt("cutSt", (i + 1) + "つ目を外しました。"); }); h.appendChild(rb); }
+      d.appendChild(h);
+      var f = document.createElement("div"); f.className = "cut-fields";
+      [["t", "大きい文字", T_LEN, "例) クリティカル!"], ["s", "小さい文字(なくてもよい)", S_LEN, "例) 大成功"]].forEach(function (a) {
+        var lb = document.createElement("label"); lb.className = "field";
+        var sp = document.createElement("span"); sp.className = "lbl"; sp.textContent = a[1]; lb.appendChild(sp);
+        var inp = document.createElement("input"); inp.type = "text"; inp.maxLength = a[2]; inp.placeholder = a[3]; inp.value = c[a[0]];
+        inp.setAttribute("data-i", i); inp.setAttribute("data-k", a[0]);
+        inp.addEventListener("focus", function () { if (sel !== i) { sel = i; var pos = inp.selectionStart; renderCuts({ i: i, k: a[0], pos: pos }); refresh(); } });
+        inp.addEventListener("input", function () { c[a[0]] = line(inp.value, a[2]); refresh(); saveLast(); });
+        lb.appendChild(inp); f.appendChild(lb);
+      });
+      d.appendChild(f);
+      if (PRO_OK) {
+        var ib = document.createElement("div"); ib.className = "cut-img";
+        var il = document.createElement("label"); il.textContent = "立ち絵(なくてもよい): ";
+        var fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/png,image/jpeg,image/webp";
+        il.appendChild(fi); ib.appendChild(il);
+        var ist = document.createElement("span"); ist.setAttribute("role", "status"); ist.textContent = c.im ? "画像が入っています(" + c.im.width + "×" + c.im.height + ")" : "";
+        fi.addEventListener("change", function () { loadImage(fi, ist, function (cv) { c.im = cv; sel = i; renderCuts({ i: i, k: "t" }); refresh(); setSt("cutSt", (i + 1) + "つ目に立ち絵を入れました(" + cv.width + "×" + cv.height + ")。"); }); });
+        ib.appendChild(ist);
+        if (c.im) { var cb = document.createElement("button"); cb.type = "button"; cb.className = "btn"; cb.textContent = "立ち絵を外す"; cb.setAttribute("aria-label", (i + 1) + "つ目の立ち絵を外す"); cb.addEventListener("click", function () { c.im = null; renderCuts({ i: i, k: "t" }); refresh(); setSt("cutSt", (i + 1) + "つ目の立ち絵を外しました。"); }); ib.appendChild(cb); }
+        d.appendChild(ib);
+      }
+      box.appendChild(d);
+    });
+    var ab = $("addCut"); if (ab) ab.disabled = cuts.length >= CUT_MAX;
+    if (focus) { var fe = box.querySelector('input[data-i="' + focus.i + '"][data-k="' + focus.k + '"]'); if (fe) { fe.focus(); if (typeof focus.pos === "number") try { fe.setSelectionRange(focus.pos, focus.pos); } catch (e) {} } }
+  }
+  PRESETS.forEach(function (pr) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = pr[0];
+    b.addEventListener("click", function () { var c = cuts[sel]; c.t = pr[0]; c.s = pr[1]; renderCuts(); refresh(); saveLast(); setSt("cutSt", (cuts.length > 1 ? (sel + 1) + "つ目に" : "") + "「" + pr[0] + "」を入れました。"); });
+    $("presetRow").appendChild(b);
+  });
+  
+
+  // ===== デザイン =====
+  function markThemes() {
+    var cur = previewTheme || themeKey;
+    [].forEach.call($("themeSeg").querySelectorAll("label"), function (lb) { var r = lb.querySelector("input"); r.checked = r.value === cur; lb.classList.toggle("on", r.value === cur); });
+  }
+  function ribbon() {
+    var on = !!previewTheme || !!pvChara;
+    $("sampleRibbon").classList.toggle("hidden", !on);
+    setSt("pvSt", on ? "見本だけです。このデザイン・立ち絵の保存は買い切り版の機能です。" : "");
+  }
+  function renderThemes() {
+    var box = $("themeSeg"); box.textContent = "";
+    THEMES.forEach(function (t) {
+      var lb = document.createElement("label"), ok = usable(t.key);
+      lb.className = ok ? "" : "pro";
+      var r = document.createElement("input"); r.type = "radio"; r.name = "theme"; r.value = t.key;
+      r.addEventListener("change", function () {
+        if (usable(t.key)) {
+          themeKey = t.key; previewTheme = "";
+          var ci = $("in-color"); if (ci) ci.value = t.ac;
+          var tci = $("in-tcolor"); if (tci) tci.value = t.tx;
+        } else {
+          previewTheme = t.key;
+          track("locked_theme", { theme: t.key });
+        }
+        markThemes(); ribbon(); refresh(); saveLast();
+      });
+      lb.appendChild(r);
+      var sp = document.createElement("span"); sp.textContent = t.label;
+      if (!ok) { var tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "買い切り版"; sp.appendChild(tg); }
+      lb.appendChild(sp); box.appendChild(lb);
+    });
+    markThemes();
+  }
+
+  // ===== 画像の読み込み(買い切り版) =====
+  function loadImage(input, stEl, done) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    function fail(m) { stEl.textContent = m; stEl.style.color = "var(--err)"; input.value = ""; }
+    stEl.style.color = "";
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { fail("画像ファイル(PNG・JPEG・WebP)を選ぶと入ります。"); return; }
+    if (f.size > 30 * 1024 * 1024) { fail("画像が大きすぎて入りませんでした(30MBまで)。"); return; }
+    var token = (input._tk = (input._tk || 0) + 1), url = URL.createObjectURL(f), im = new Image();
+    stEl.textContent = "画像を読み込んでいます…";
+    im.onload = function () {
+      URL.revokeObjectURL(url);
+      if (token !== input._tk) return;
+      if (im.naturalWidth * im.naturalHeight > 40000000) { fail("画像の画素数が大きすぎて入りませんでした(4000万画素まで)。"); return; }
+      var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight, 1));
+      try {
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        done(cv);
+      } catch (e) { fail("画像が大きすぎて読み込めませんでした。"); }
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); if (token !== input._tk) return; fail("画像を読み込めませんでした(壊れているか、対応していない形式です)。"); };
+    im.src = url;
+  }
+
+  // ===== PNG・APNG・WAV・ZIPを作る =====
+  var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(parts) { var c = 0xFFFFFFFF; parts.forEach(function (u) { for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); }); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function be32(v) { return new Uint8Array([v >>> 24 & 255, v >>> 16 & 255, v >>> 8 & 255, v & 255]); }
+  function be16(v) { return new Uint8Array([v >>> 8 & 255, v & 255]); }
+  function cat(list) { var n = 0; list.forEach(function (u) { n += u.length; }); var o = new Uint8Array(n), p = 0; list.forEach(function (u) { o.set(u, p); p += u.length; }); return o; }
+  function ascii(s) { var o = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) o[i] = s.charCodeAt(i); return o; }
+  function chunk(type, data) { var ty = ascii(type); return cat([be32(data.length), ty, data, be32(crc32([ty, data]))]); }
+  function deflate(u8) {
+    var s = new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate"));
+    return new Response(s).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  // RGBAの切り出し(x,y,w,h)を、行ごとにいちばん小さくなるフィルタで並べる
+  function filtered(px, W, x0, y0, w, h) {
+    var row = w * 4, out = new Uint8Array((row + 1) * h), cur = new Uint8Array(row), prev = new Uint8Array(row), best = new Uint8Array(row), tmp = new Uint8Array(row);
+    for (var y = 0; y < h; y++) {
+      var off = ((y0 + y) * W + x0) * 4;
+      cur.set(px.subarray(off, off + row));
+      var bestF = 0, bestS = Infinity;
+      for (var f = 0; f < 5; f++) {
+        if (f === 3) continue;
+        var sum = 0;
+        for (var i = 0; i < row; i++) {
+          var a = i >= 4 ? cur[i - 4] : 0, b = prev[i], c = i >= 4 ? prev[i - 4] : 0, v;
+          if (f === 0) v = cur[i];
+          else if (f === 1) v = cur[i] - a;
+          else if (f === 2) v = cur[i] - b;
+          else { var p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v = cur[i] - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
+          v &= 255; tmp[i] = v; sum += v < 128 ? v : 256 - v;
+          if (sum >= bestS) break;
+        }
+        if (sum < bestS) { bestS = sum; bestF = f; best.set(tmp); }
+      }
+      out[y * (row + 1)] = bestF; out.set(best, y * (row + 1) + 1);
+      var sw = prev; prev = cur; cur = sw;
+    }
+    return out;
+  }
+  function bbox(px, W, H) {
+    var x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (var y = 0; y < H; y++) { var o = y * W * 4 + 3; for (var x = 0; x < W; x++, o += 4) if (px[o]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } }
+    return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  }
+  function same(a, b) { if (!a || !b || a.length !== b.length) return false; var A = new Uint32Array(a.buffer), B = new Uint32Array(b.buffer); for (var i = 0; i < A.length; i++) if (A[i] !== B[i]) return false; return true; }
+  function wait() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  // カットイン1つをAPNGに。止まっている間の同じコマは1コマにまとめ、各コマは描いてある所だけを入れる
+  function makeApng(cut, c, onProg) {
+    var W = c.W, H = c.H, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var g = cv.getContext("2d", { willReadFrequently: true });
+    var N = Math.round(c.du * c.fps), frames = [], prev = null, prevMs = 0, i = 0;
+    function grab(k) { g.clearRect(0, 0, W, H); drawCut(g, W, H, cut, c, Math.min(1, k / N)); return new Uint8Array(g.getImageData(0, 0, W, H).data.buffer); }
+    function push(px, ms, first) {
+      var r = first ? { x: 0, y: 0, w: W, h: H } : (bbox(px, W, H) || { x: 0, y: 0, w: 1, h: 1 });
+      return deflate(filtered(px, W, r.x, r.y, r.w, r.h)).then(function (z) { frames.push({ r: r, z: z, ms: ms }); });
+    }
+    function step() {
+      if (i > N) {
+        return push(prev, prevMs, frames.length === 0).then(function () {
+          // 動きに対応していないアプリ用の止まった絵(真ん中の場面)。動きには含めない
+          g.clearRect(0, 0, W, H); drawCut(g, W, H, cut, c, 0.5);
+          return deflate(filtered(new Uint8Array(g.getImageData(0, 0, W, H).data.buffer), W, 0, 0, W, H));
+        }).then(function (poster) {
+          var head = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+            chunk("IHDR", cat([be32(W), be32(H), new Uint8Array([8, 6, 0, 0, 0])])),
+            chunk("acTL", cat([be32(frames.length), be32(c.loop ? 0 : 1)])), chunk("IDAT", poster)], seq = 0;
+          frames.forEach(function (f) {
+            head.push(chunk("fcTL", cat([be32(seq++), be32(f.r.w), be32(f.r.h), be32(f.r.x), be32(f.r.y), be16(Math.max(10, Math.round(f.ms))), be16(1000), new Uint8Array([1, 0])])));
+            head.push(chunk("fdAT", cat([be32(seq++), f.z])));
+          });
+          head.push(chunk("IEND", new Uint8Array(0)));
+          return new Blob(head, { type: "image/png" });
+        });
+      }
+      var px = grab(i), ms = 1000 / c.fps, k0 = i;
+      i++;
+      if (onProg) onProg(k0, N);
+      if (prev && same(px, prev)) { prevMs += ms; return wait().then(step); }
+      var p0 = prev ? push(prev, prevMs, frames.length === 0) : Promise.resolve();
+      prev = px; prevMs = ms;
+      return p0.then(wait).then(step);
+    }
+    return step();
+  }
+  function makePng(cut, c) {
+    return new Promise(function (res, rej) {
+      var cv = document.createElement("canvas"); cv.width = c.W; cv.height = c.H;
+      drawCut(cv.getContext("2d"), c.W, c.H, cut, c, 0.5);
+      cv.toBlob(function (b) { cv.width = cv.height = 0; if (b) res(b); else rej(new Error("png")); }, "image/png");
+    });
+  }
+  
+
+  // ===== 保存 =====
+  function safeName(s) { var n = Array.from(String(s || "").replace(/[\\/:*?"<>|.\s!!??…・~〜\p{Cc}\p{Cf}]/gu, "")).slice(0, 12).join(""); return n || "cutin"; }
+  function download(blob, name) {
+    var a = document.createElement("a"), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function kb(n) { return Math.max(1, Math.round(n / 1024)) + "KB"; }
+  var busy = false;
+  function lockBtns(on) { busy = on; ["saveApng", "savePng", "saveZip"].forEach(function (id) { var b = $(id); if (b) b.disabled = on; }); }
+  function check(apng) {
+    if (!usable(previewTheme || themeKey)) { setSt("st", "このデザインは買い切り版です。無料のデザイン(ダーク・ポップ・必殺)を選ぶと保存できます。", true); return false; }
+    if (apng && !window.CompressionStream) { setSt("st", "このブラウザではAPNGを作れません。新しいChrome・Edge・Firefox・Safariで開くと作れます。", true); return false; }
+    return true;
+  }
+  function ev(kind, c, n) { track("cutin_save", { kind: kind, theme: c.th.key, size: c.W, fps: c.fps, du: c.du, loop: c.loop ? 1 : 0, snd: c.snd, n: n, img: cuts.some(function (x) { return x.im; }) ? 1 : 0 }); }
+  $("saveApng").addEventListener("click", function () {
+    if (busy || !check(true)) return;
+    var cut = cuts[sel], c = cfg();
+    if (!cut || !cut.t) { setSt("st", "大きい文字を入れると保存できます。", true); return; }
+    lockBtns(true); setSt("st", "カットインを作っています…");
+    makeApng(cut, c, function (k, n) { if (k % 4 === 0) $("prog").textContent = "作っています…(" + Math.round(k / n * 100) + "%)"; }).then(function (b) {
+      var base = safeName(cut.t);
+      download(b, "cutin_" + base + ".png");
+      var msg = "カットインの保存を始めました(" + c.W + "×" + c.H + "・約" + kb(b.size) + "・" + (c.loop ? "くり返し" : "1回だけ再生") + ")。" + (b.size > 1048576 ? "1MBを超えました。重くて読み込めない時は、大きさかコマ数を下げると軽くなります。" : "");
+      
+      setSt("st", msg + "パソコンは「ダウンロード」に入ります。ブラウザで開くと動きを確かめられます。");
+      ev("apng", c, 1);
+    }).catch(function () { setSt("st", "カットインを作れませんでした。大きさかコマ数を下げると作れることがあります。", true); }).then(function () { lockBtns(false); $("prog").textContent = ""; });
+  });
+  $("savePng").addEventListener("click", function () {
+    if (busy || !check(false)) return;
+    var cut = cuts[sel], c = cfg();
+    if (!cut || !cut.t) { setSt("st", "大きい文字を入れると保存できます。", true); return; }
+    lockBtns(true);
+    makePng(cut, c).then(function (b) {
+      download(b, "cutin_" + safeName(cut.t) + "_still.png");
+      setSt("st", "止まった画像の保存を始めました(" + c.W + "×" + c.H + "・約" + kb(b.size) + ")。");
+      ev("png", c, 1);
+    }).catch(function () { setSt("st", "画像を作れませんでした。", true); }).then(function () { lockBtns(false); });
+  });
+  
+  function updateInfo() {
+    var c = cfg();
+    $("info").textContent = "保存の形: " + c.W + "×" + c.H + "・1秒" + c.fps + "コマ・" + c.du + "秒・" + (c.loop ? "くり返し" : "1回だけ再生して消える") + "・背景は透明";
+  }
+
+  // ===== 設定の記憶(このブラウザだけ。画像は残さない) =====
+  function saveNow() {
+    var o = { cuts: cuts.map(function (x) { return { t: x.t, s: x.s }; }), sel: sel, th: themeKey };
+    document.querySelectorAll("[data-save]").forEach(function (e) { o[e.id] = e.value; });
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  var svT = 0;
+  function saveLast() { clearTimeout(svT); svT = setTimeout(saveNow, 300); }
+  function loadLast() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch (e) { o = null; }
+    if (!o || typeof o !== "object") return;
+    if (Array.isArray(o.cuts)) {
+      var cs = o.cuts.filter(function (x) { return x && typeof x === "object"; }).slice(0, CUT_MAX).map(function (x) { return { t: line(x.t, T_LEN), s: line(x.s, S_LEN), im: null }; });
+      if (cs.length) cuts = cs;
+    }
+    if (typeof o.sel === "number" && o.sel >= 0 && o.sel < cuts.length) sel = Math.floor(o.sel);
+    if (typeof o.th === "string" && usable(o.th) && THEMES.some(function (t) { return t.key === o.th; })) themeKey = o.th;
+    document.querySelectorAll("[data-save]").forEach(function (e) {
+      var v = o[e.id];
+      if (typeof v !== "string") return;
+      if (e.tagName === "SELECT" && ![].some.call(e.options, function (op) { return op.value === v; })) return;
+      if (e.type === "color" && !/^#[0-9a-f]{6}$/i.test(v)) return;
+      e.value = v;
+    });
+  }
+  document.querySelectorAll("[data-save]").forEach(function (e) { e.addEventListener(e.type === "color" ? "input" : "change", function () { refresh(); saveLast(); }); });
+  window.addEventListener("pagehide", saveNow);
+  $("resetAll").addEventListener("click", function () {
+    if (!window.confirm("入れた文字" + (PRO_OK ? "・立ち絵" : "") + "・設定を全部消して、最初の状態に戻します。よろしいですか?")) return;
+    clearTimeout(svT);
+    try { localStorage.removeItem(LAST_KEY); } catch (e) {}
+    cuts = [{ t: "クリティカル!", s: "大成功", im: null }]; sel = 0; themeKey = "dark"; previewTheme = ""; pvChara = null;
+    document.querySelectorAll("[data-save]").forEach(function (e) { e.value = e.querySelector ? (e.querySelector("option[selected]") || e.options && e.options[0] || {}).value || e.value : e.value; });
+    var ci = $("in-color"); if (ci) ci.value = theme("dark").ac;
+    var tci = $("in-tcolor"); if (tci) tci.value = theme("dark").tx;
+    renderCuts(); renderThemes(); ribbon(); refresh(); setSt("cutSt", ""); setSt("st", ""); setSt("resetSt", "入力と設定を全部消して、最初の状態に戻しました。");
+  });
+
+  document.addEventListener("click", function (e) { var a = e.target && e.target.closest ? e.target.closest("#next-steps a[data-next]") : null; if (a) track("next_tool_click", { target: a.getAttribute("data-next") }); });
+
+  // ===== はじめ =====
+  var ci0 = $("in-color"), tc0 = $("in-tcolor"); if (ci0) ci0.value = theme("dark").ac; if (tc0) tc0.value = theme("dark").tx;
+  loadLast();
+  // 立ち絵入りの見本(無料版で見るだけ。保存には入らない)
+  $("charaSample").addEventListener("click", function () {
+    if (pvChara) { pvChara = null; this.textContent = "立ち絵入りの見本を見る(買い切り版)"; }
+    else {
+      var cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 400; cv.height = 600;
+      g.fillStyle = "#b9a7d8"; g.beginPath(); g.arc(200, 150, 100, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(40, 600); g.quadraticCurveTo(40, 280, 200, 270); g.quadraticCurveTo(360, 280, 360, 600); g.closePath(); g.fill();
+      g.fillStyle = "#ffffff"; g.font = "bold 40px " + FONT; g.textAlign = "center"; g.fillText("キャラの画像", 200, 450);
+      pvChara = cv; this.textContent = "立ち絵入りの見本を閉じる"; track("locked_chara_sample", {});
+    }
+    ribbon(); playT0 = performance.now(); if (!raf) raf = requestAnimationFrame(renderPv);
+  });
+  if (PRO_OK) $("charaSample").classList.add("hidden");
+  if (EDITION === "full") { $("pro-section").classList.add("hidden"); $("themeLegend").textContent = "帯のデザイン"; }
+  renderCuts(); renderThemes(); refresh();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+})();
+</script>
+<!--UPSELL_JS_START-->
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("obs") === "1" || document.documentElement.classList.contains("obs")) return;
+  // 小さな案内(トースト)は、買い切り版がパソコン向けなので、マウス操作の広い画面でだけ出す
+  var pc = !!(window.matchMedia && matchMedia("(pointer:fine) and (min-width:720px)").matches);
+  var buy = document.getElementById("buyLink");
+  var pro = document.getElementById("pro-section");
+  if (!buy || !pro) return;
+  var FEATS = [], CALM = false;
+  var path = location.pathname.replace(/index\.html$/, "");
+  var KEY_CLOSED = "upsell_closed_until:" + path, KEY_SHOWN = "upsell_shown:" + path;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function sess(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function gtagEv(name, p) { if (!window.dataLayer) return; (function () { window.dataLayer.push(arguments); })("event", name, p || {}); }
+
+  var shown = false;
+  function blocked() {
+    if (shown || sess(KEY_SHOWN) === "1") return true;
+    var until = Number(store(KEY_CLOSED) || 0);
+    return until && Date.now() < until;
+  }
+  function feats() {
+    if (FEATS.length) return FEATS;
+    var out = [];
+    var lis = pro.querySelectorAll(".feat-list li");
+    for (var i = 0; i < lis.length && out.length < 3; i++) {
+      var all = lis[i].textContent.replace(/\s+/g, " ").trim();
+      if (/スマホ|HTMLファイル|パソコンで使う/.test(all)) continue;
+      var st = lis[i].querySelectorAll("strong");
+      var t = st.length === 1 ? st[0].textContent : all.split(/[::。]/)[0];
+      t = t.replace(/[((][^()()]*[))]/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 40) t = t.slice(0, 39) + "…";
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  // 「〜してください」「できません」など、失敗の表示が出ていたら案内しない
+  function failed() {
+    var els = document.querySelectorAll('[role="status"], [role="alert"], [aria-live]');
+    for (var i = 0; i < els.length; i++) {
+      if (pro.contains(els[i]) || !els[i].offsetParent) continue;
+      var tx = els[i].textContent;
+      // 「保存しました。…ください」のような成功の案内は失敗に数えない(2026-12-02、成功時に案内が出ていなかった。12/17に「開きました」「読み込みました」も成功に、「作れませんでした」を失敗にした)
+      if (/できません|ませんでした|失敗|エラー/.test(tx) || (/ください|ありません/.test(tx) && !/ました|完了/.test(tx))) return true;
+    }
+    return false;
+  }
+  function proVisible() {
+    var r = pro.getBoundingClientRect();
+    return r.top < innerHeight * 0.8 && r.bottom > 0; // 下に少しかかるだけなら「見えていない」とみなす(2026-12-17)
+  }
+  function show(trigger) {
+    if (!pc || blocked() || (trigger === "action" && failed()) || proVisible()) return;
+    var list = feats();
+    if (!list.length) return;
+    shown = true;
+    sess(KEY_SHOWN, "1");
+    var box = document.createElement("aside");
+    box.className = "upsell-toast" + (CALM ? " upsell-calm" : "");
+    box.setAttribute("aria-label", "買い切り版のご案内");
+    box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+    var p = document.createElement("p");
+    p.textContent = trigger === "limit" && CALM ? "件数が多いときは、パソコン用の買い切り版(¥300・税込)で続けられます:"
+      : trigger === "limit"
+      ? "この先は買い切り版の機能です。パソコン用の買い切り版(¥300・税込)なら:"
+      : CALM ? "件数が多いときや、香典返しの準備をまとめたいときのために、パソコン用の買い切り版(¥300・税込)もあります:" : "うまくできましたか? パソコン用の買い切り版(¥300・税込)なら、さらに:";
+    var ul = document.createElement("ul");
+    list.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    var a = document.createElement("a");
+    a.className = "upsell-go";
+    a.id = "upsellToastLink";
+    a.href = buy.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "BOOTHで見る(新しいタブ)";
+    var bg = getComputedStyle(buy).backgroundColor;
+    if (bg && !/rgba?\(0, 0, 0, 0\)|transparent/.test(bg)) a.style.background = bg;
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "upsell-x";
+    x.setAttribute("aria-label", "この案内を閉じる");
+    x.textContent = "×";
+    function close(remember) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", onKey);
+      if (remember) store(KEY_CLOSED, String(Date.now() + 7 * 864e5));
+    }
+    // Escはページ側の操作(選択解除など)にも使われるので、案内の中にフォーカスがある時だけ閉じる
+    function onKey(e) { if (e.key === "Escape" && box.contains(document.activeElement)) close(true); }
+    x.addEventListener("click", function () { close(true); });
+    a.addEventListener("click", function () { setTimeout(function () { close(false); }, 0); });
+    document.addEventListener("keydown", onKey);
+    setTimeout(function () {
+      var note = document.createElement("small");
+      note.className = "upsell-note";
+      note.textContent = "スマホではファイルを開けない機種があります";
+      box.appendChild(x); box.appendChild(p); box.appendChild(ul); box.appendChild(a); box.appendChild(note);
+    }, 50);
+    gtagEv("upsell_show", { trigger: trigger });
+  }
+
+  // 保存・コピー・印刷・書き出しを押した直後(結果を受け取れたタイミング)
+  var OK = /保存|コピー|印刷|書き出|ダウンロード|共有|PDF/;
+  var NG = /読み込|リセット|消|削除|このブラウザに保存|確認|イメージを見る|戻/;
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a[download], input[type=button], input[type=submit]") : null;
+    if (!el || el.closest("#pro-section, .upsell-toast, #anshin")) return;
+    var label = (el.textContent || el.value || "").replace(/\s+/g, " ");
+    if (!OK.test(label) || NG.test(label)) return;
+    setTimeout(function () { show("action"); }, 1500);
+  }, true);
+
+  // 無料版の上限まわり
+  // (1) ページが出す「買い切り版」の一文に、購入欄へのリンクを足す(スマホでも)。🔒のタブは薄く表示されているので入れない
+  // (2) 案内(パソコンのみ)は、はっきりした合図のときだけ出す: 🔒のクリック・買い切り版にふれたalert・
+  //     初めて出た「〜まで/のみ/以降/入っていません」の上限の一文(計算のたびに出る誘導文や、同じ文の描き直しでは出さない)
+  var SKIP = "#pro-section, .upsell-toast, .upsell-top, #anshin, a, button, label, select, option, h1, h2, h3, .badge, header, footer, nav, textarea, pre, code, [contenteditable], svg";
+  var LIMIT = /まで|のみ|以降|入っていません/;
+  var seenText = {}, ready = false;
+  function goPro(e) {
+    if (e) e.preventDefault();
+    pro.setAttribute("tabindex", "-1");
+    pro.scrollIntoView({ behavior: "smooth", block: "start" });
+    pro.focus({ preventScroll: true });
+  }
+  function linkify(root, deep) {
+    var limitHit = false;
+    var els = root.matches("p, div, span, li") ? [root] : [];
+    if (deep) els = els.concat([].slice.call(root.querySelectorAll("p, div, span, li")));
+    els.forEach(function (el) {
+      if (el.closest(SKIP) || el.closest('[role="radio"], [role="option"], [role="tab"], [role="button"], [tabindex]:not([tabindex="-1"])') || el.querySelector("a, button, p, div, li, input, label")) return;
+      // 選択肢の「○○(買い切り版)」ではなく、文として買い切り版にふれている要素だけ
+      var own = "";
+      for (var n = el.firstChild; n; n = n.nodeType === 1 && n.className === "upsell-inline" ? null : n.nextSibling) if (n.nodeType === 3) own += n.nodeValue;
+      own = own.trim();
+      if (own.indexOf("買い切り版") < 0 || /[((]買い切り版[))]$/.test(own) || /^🔒/.test(own)) return;
+      var key = own.replace(/\d+/g, "#");
+      if (ready && !seenText[key] && LIMIT.test(own) && !el.closest(".teaser, #teaser, [id$=teaser], #tz")) limitHit = true;
+      seenText[key] = 1;
+      if (el.querySelector(".upsell-inline")) return;
+      var a = document.createElement("a");
+      a.className = "upsell-inline";
+      a.href = "#pro-section";
+      a.setAttribute("aria-label", "くわしく:買い切り版の説明へ移動");
+      a.textContent = "くわしく";
+      var ar = document.createElement("span");
+      ar.setAttribute("aria-hidden", "true");
+      ar.textContent = " ↓";
+      a.appendChild(ar);
+      a.addEventListener("click", goPro);
+      el.appendChild(document.createTextNode(" "));
+      el.appendChild(a);
+    });
+    return limitHit;
+  }
+  linkify(document.body, true);
+  setTimeout(function () { ready = true; }, 1500);
+  var topLink = document.querySelector("#upsellTop a");
+  if (topLink) topLink.addEventListener("click", goPro);
+  new MutationObserver(function (ms) {
+    // 変わったところだけを調べる(足された要素はその中も、文字の変更は親要素だけ)
+    var hit = false, done = new Set();
+    function check(t, deep) {
+      if (!t || t.nodeType !== 1 || done.has(t) || t.closest(".upsell-toast")) return;
+      done.add(t);
+      if (linkify(t, deep)) hit = true;
+    }
+    ms.forEach(function (m) {
+      if (m.type === "characterData") { check(m.target.parentNode, false); return; }
+      check(m.target, false);
+      for (var i = 0; i < m.addedNodes.length; i++) if (m.addedNodes[i].nodeType === 1) check(m.addedNodes[i], true);
+    });
+    if (hit) setTimeout(function () { show("limit"); }, 800);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, div, span, li") : null;
+    var first = el && el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : "";
+    if (!/^\s*🔒/.test(first) || e.target.closest("#pro-section")) return;
+    if (pc) setTimeout(function () { show("limit"); }, 300); else goPro();
+  }, true);
+  var origAlert = window.alert;
+  window.alert = function (msg) {
+    var r = origAlert.apply(window, arguments);
+    if (/買い切り版/.test(String(msg))) setTimeout(function () { show("limit"); }, 300);
+    return r;
+  };
+})();
+</script>
+<!--UPSELL_JS_END-->
+</body>
+</html>
